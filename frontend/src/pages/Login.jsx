@@ -108,12 +108,12 @@ export const Login = () => {
             </button>
             <button
               type="button"
-              onClick={() => autofillDemo('mentor_ankit', 'ankit123')}
+              onClick={() => autofillDemo('mentor_bishnoi', 'bishnoi123')}
               className="btn-brutal btn-cyan"
               style={{ fontSize: '0.72rem', padding: '6px 4px' }}
-              title="Ankit Mishra - Mentor"
+              title="Bishnoi - Mentor"
             >
-              🎓 Ankit
+              🎓 Bishnoi
             </button>
             <button
               type="button"

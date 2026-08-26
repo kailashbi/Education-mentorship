@@ -133,14 +133,20 @@ SIMPLE_JWT = {
 
 
 # CORS Configuration
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_ALL_ORIGINS = os.environ.get('CORS_ALLOW_ALL_ORIGINS', 'True').lower() in ('true', '1')
 CORS_ALLOW_CREDENTIALS = True
+
+cors_origins_env = os.environ.get('CORS_ALLOWED_ORIGINS', '')
+if cors_origins_env:
+    CORS_ALLOWED_ORIGINS = [origin.strip() for origin in cors_origins_env.split(',') if origin.strip()]
+
 CORS_ALLOWED_ORIGIN_REGEXES = [
     r"^http://localhost:\d+$",
     r"^http://127\.0\.0\.1:\d+$",
     r"^https://.*\.vercel\.app$",
     r"^https://.*\.onrender\.com$",
 ]
+
 
 # Max Upload Size (for Demo Videos: 100MB)
 DATA_UPLOAD_MAX_MEMORY_SIZE = 104857600

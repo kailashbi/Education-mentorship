@@ -23,7 +23,7 @@ npm run dev
 | Role | Username | Password | Notes |
 | :--- | :--- | :--- | :--- |
 | **Platform Admin** | `admin` | `admin123` | Full access to mentor approvals, analytics & chat inspector |
-| **Approved Mentor** | `mentor_ankit` | `ankit123` | System Design Lead (10 yrs exp, ₹799/hr) |
+| **Approved Mentor** | `mentor_bishnoi` | `bishnoi123` | System Design Lead (10 yrs exp, ₹799/hr) |
 | **Approved Mentor** | `mentor_yanshu` | `yanshu123` | Staff Frontend Lead (7 yrs exp, ₹599/hr) |
 | **Approved Mentor** | `mentor_amit` | `amit123` | AI/ML Lead (9 yrs exp, ₹899/hr) |
 | **Pending Mentor** | `mentor_pankaj` | `pankaj123` | DevOps Engineer (Pending Admin Review with Demo Video) |

@@ -6,7 +6,7 @@ from chat.models import ChatRoom, Message
 
 
 class Command(BaseCommand):
-    help = 'Populates database with Indian demo users (Kailash, Ankit Mishra, Yanshu Patel, Amit, Pankaj, Dholi) and sample data'
+    help = 'Populates database with Indian demo users (Kailash, Bishnoi, Yanshu Patel, Amit, Pankaj, Dholi) and sample data'
 
     def handle(self, *args, **options):
         self.stdout.write('Seeding MentorHub demo data...')
@@ -37,27 +37,27 @@ class Command(BaseCommand):
         admin.is_verified = True
         admin.save()
 
-        # 2. Approved Mentor 1: Ankit Mishra
-        ankit, _ = User.objects.get_or_create(
-            username='mentor_ankit',
+        # 2. Approved Mentor 1: Bishnoi
+        bishnoi, _ = User.objects.get_or_create(
+            username='mentor_bishnoi',
             defaults={
-                'email': 'ankit.mishra@cloudscale.in',
-                'first_name': 'Ankit',
-                'last_name': 'Mishra',
+                'email': 'bishnoi@cloudscale.in',
+                'first_name': 'Bishnoi',
+                'last_name': '',
                 'role': 'mentor',
                 'is_verified': True,
                 'bio': 'Principal Distributed Systems & Cloud Architect with 10+ years scaling high-throughput microservices across fintech and tech unicorns.'
             }
         )
-        ankit.first_name = 'Ankit'
-        ankit.last_name = 'Mishra'
-        ankit.set_password('ankit123')
-        ankit.role = 'mentor'
-        ankit.is_verified = True
-        ankit.save()
+        bishnoi.first_name = 'Bishnoi'
+        bishnoi.last_name = ''
+        bishnoi.set_password('bishnoi123')
+        bishnoi.role = 'mentor'
+        bishnoi.is_verified = True
+        bishnoi.save()
 
-        ankit_profile, _ = MentorProfile.objects.get_or_create(
-            user=ankit,
+        bishnoi_profile, _ = MentorProfile.objects.get_or_create(
+            user=bishnoi,
             defaults={
                 'skills': 'System Design, Microservices, Python, Go, Cloud Architecture, Kubernetes, Mock Interviews',
                 'experience_years': 10,
@@ -65,8 +65,8 @@ class Command(BaseCommand):
                 'monthly_rate': 1999.00,
                 'quarterly_rate': 4999.00,
                 'availability': 'Mon, Wed, Fri 2pm-7pm IST',
-                'linkedin_url': 'https://www.linkedin.com/in/ankit-mishra-189b38277/',
-                'github_url': 'https://github.com/AnkitMishra28',
+                'linkedin_url': 'https://www.linkedin.com/in/bishnoi/',
+                'github_url': 'https://github.com/Bishnoi',
                 'demo_video_url': 'https://www.youtube.com/watch?v=A95rliroC8Q',
                 'approval_status': 'approved',
                 'average_rating': 4.9,
@@ -74,12 +74,12 @@ class Command(BaseCommand):
                 'total_sessions': 22,
             }
         )
-        ankit_profile.demo_video_url = 'https://www.youtube.com/watch?v=A95rliroC8Q'
-        ankit_profile.hourly_rate = 799.00
-        ankit_profile.monthly_rate = 1999.00
-        ankit_profile.quarterly_rate = 4999.00
-        ankit_profile.approval_status = 'approved'
-        ankit_profile.save()
+        bishnoi_profile.demo_video_url = 'https://www.youtube.com/watch?v=A95rliroC8Q'
+        bishnoi_profile.hourly_rate = 799.00
+        bishnoi_profile.monthly_rate = 1999.00
+        bishnoi_profile.quarterly_rate = 4999.00
+        bishnoi_profile.approval_status = 'approved'
+        bishnoi_profile.save()
 
         # Clean up any legacy mock accounts
         User.objects.filter(username__in=['mentor_alex', 'mentor_elena', 'alex_rivera', 'elena_rostova']).delete()
@@ -307,7 +307,7 @@ class Command(BaseCommand):
         # 7. Sample Session Requests & Live Sessions
         session1, _ = SessionRequest.objects.get_or_create(
             mentee=dholi,
-            mentor=ankit,
+            mentor=bishnoi,
             topic='Distributed Cache & Sharding Strategy',
             defaults={
                 'description': 'Reviewing Redis cluster caching layers and consistent hashing algorithms.',
@@ -324,7 +324,7 @@ class Command(BaseCommand):
             live_session1 = LiveSession.objects.create(
                 session_request=session1,
                 mentee=dholi,
-                mentor=ankit,
+                mentor=bishnoi,
                 channel_name=channel_id1,
                 is_active=False
             )
@@ -369,7 +369,7 @@ class Command(BaseCommand):
         # 8. Sample Reviews
         session2, _ = SessionRequest.objects.get_or_create(
             mentee=dholi,
-            mentor=ankit,
+            mentor=bishnoi,
             topic='System Design Interview Mock Call',
             defaults={
                 'description': 'Designed a global rate limiter and URL shortener.',
@@ -383,24 +383,24 @@ class Command(BaseCommand):
             session=session2,
             defaults={
                 'mentee': dholi,
-                'mentor': ankit,
+                'mentor': bishnoi,
                 'rating': 5,
-                'comment': 'Ankit Mishra provided exceptional guidance on distributed architecture trade-offs!'
+                'comment': 'Bishnoi provided exceptional guidance on distributed architecture trade-offs!'
             }
         )
 
         # 9. Sample Chats & Notes
-        # Chat 1: Dholi & Ankit
-        room1, _ = ChatRoom.objects.get_or_create(mentor=ankit, mentee=dholi)
+        # Chat 1: Dholi & Bishnoi
+        room1, _ = ChatRoom.objects.get_or_create(mentor=bishnoi, mentee=dholi)
         Message.objects.get_or_create(
             room=room1,
             sender=dholi,
-            content='Namaste Ankit sir! Looking forward to our system design session tomorrow.',
+            content='Namaste Bishnoi sir! Looking forward to our system design session tomorrow.',
             defaults={'message_type': 'text'}
         )
         Message.objects.get_or_create(
             room=room1,
-            sender=ankit,
+            sender=bishnoi,
             content='Great to have you Dholi! Please review Consistent Hashing and Redis cluster fundamentals before we start.',
             defaults={'message_type': 'note', 'is_note': True}
         )
@@ -450,22 +450,22 @@ class Command(BaseCommand):
         spammer.set_password('spammer123')
         spammer.save()
 
-        spam_room, _ = ChatRoom.objects.get_or_create(mentor=ankit, mentee=spammer)
+        spam_room, _ = ChatRoom.objects.get_or_create(mentor=bishnoi, mentee=spammer)
         Message.objects.get_or_create(
             room=spam_room,
             sender=spammer,
-            content='Hey Ankit! Send 5000 INR in crypto directly to my external address for 10x guaranteed returns.',
+            content='Hey Bishnoi! Send 5000 INR in crypto directly to my external address for 10x guaranteed returns.',
             defaults={'message_type': 'text'}
         )
         Message.objects.get_or_create(
             room=spam_room,
-            sender=ankit,
+            sender=bishnoi,
             content='This violates MentorHub platform rules. I am reporting this account to Kailash (Admin) immediately.',
             defaults={'message_type': 'text'}
         )
 
         report_obj, created = UserReport.objects.get_or_create(
-            reporter=ankit,
+            reporter=bishnoi,
             reported_user=spammer,
             defaults={
                 'chat_room': spam_room,
@@ -477,7 +477,7 @@ class Command(BaseCommand):
         # 11. Seed Notifications
         from accounts.models import Notification
         Notification.objects.get_or_create(
-            recipient=ankit,
+            recipient=bishnoi,
             title='🎉 Welcome to MentorHub!',
             defaults={
                 'message': 'Your mentor profile has been verified and listed on the marketplace.',
@@ -488,7 +488,7 @@ class Command(BaseCommand):
         )
         Notification.objects.get_or_create(
             recipient=dholi,
-            title='📅 Session Confirmed with Ankit Mishra',
+            title='📅 Session Confirmed with Bishnoi',
             defaults={
                 'message': 'Your upcoming System Design Architecture session is confirmed for tomorrow at 10:00 AM IST.',
                 'notification_type': 'session_accepted',
@@ -520,7 +520,7 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS('====================================================='))
 
         self.stdout.write(self.style.SUCCESS('[Admin] admin / admin123 (Kailash)'))
-        self.stdout.write(self.style.SUCCESS('[Mentor 1] mentor_ankit / ankit123 (Ankit Mishra - Approved)'))
+        self.stdout.write(self.style.SUCCESS('[Mentor 1] mentor_bishnoi / bishnoi123 (Bishnoi - Approved)'))
         self.stdout.write(self.style.SUCCESS('[Mentor 2] mentor_yanshu / yanshu123 (Yanshu Patel - Approved)'))
         self.stdout.write(self.style.SUCCESS('[Mentor 3] mentor_amit / amit123 (Amit Sharma - Approved)'))
         self.stdout.write(self.style.SUCCESS('[Mentor 4] mentor_pankaj / pankaj123 (Pankaj Verma - Pending Approval with Video)'))
