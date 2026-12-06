@@ -310,10 +310,21 @@ export const Navbar = () => {
                   color: '#0f172a'
                 }}>
                   {user?.profile_picture_url ? (
-                    <img src={user.profile_picture_url} alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  ) : (
-                    user?.username?.charAt(0).toUpperCase()
-                  )}
+                    <img
+                      src={user.profile_picture_url}
+                      alt="Profile"
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                        if (e.currentTarget.nextSibling) {
+                          e.currentTarget.nextSibling.style.display = 'flex';
+                        }
+                      }}
+                    />
+                  ) : null}
+                  <span style={{ display: user?.profile_picture_url ? 'none' : 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                    {user?.username?.charAt(0).toUpperCase()}
+                  </span>
                 </div>
                 <span style={{ fontWeight: '700', fontSize: '0.85rem' }}>{user?.first_name || user?.username}</span>
                 <span className={`brutal-badge ${isAdmin ? 'badge-purple' : isMentor ? 'badge-cyan' : 'badge-lime'}`} style={{ fontSize: '0.6rem', padding: '1px 6px' }}>
@@ -346,7 +357,7 @@ export const Navbar = () => {
                     onClick={() => setUserDropdownOpen(false)}
                     style={{ width: '100%', justifyContent: 'flex-start', border: 'none', boxShadow: 'none', padding: '8px 12px' }}
                   >
-                    <User size={16} /> Edit Profile
+                    <User size={16} /> My Profile
                   </Link>
                   <button 
                     onClick={() => { setUserDropdownOpen(false); handleLogout(); }}

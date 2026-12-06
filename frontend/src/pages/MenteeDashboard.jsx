@@ -196,7 +196,16 @@ export const MenteeDashboard = () => {
                       {sub.plan_type === '3_months' ? '🌟 3-Month Mentorship' : '✨ 1-Month Mentorship'}
                     </span>
                     <h4 style={{ fontSize: '1.15rem', fontWeight: '900', color: '#f8fafc' }}>
-                      {sub.mentor_name || 'Mentor'}
+                      {sub.mentor_details?.mentor_profile?.id ? (
+                        <Link
+                          to={`/mentors/${sub.mentor_details.mentor_profile.id}`}
+                          style={{ color: '#f8fafc', textDecoration: 'underline', textUnderlineOffset: '3px' }}
+                        >
+                          {sub.mentor_details?.full_name || sub.mentor_name || 'Mentor'}
+                        </Link>
+                      ) : (
+                        sub.mentor_details?.full_name || sub.mentor_name || 'Mentor'
+                      )}
                     </h4>
                   </div>
                   <span style={{ fontSize: '0.8rem', fontWeight: '800', color: '#22c55e', background: 'rgba(34, 197, 94, 0.15)', padding: '2px 8px', borderRadius: '6px' }}>
@@ -294,7 +303,17 @@ export const MenteeDashboard = () => {
                     <div>
                       <h4 style={{ fontWeight: '800', fontSize: '1rem', color: '#f8fafc' }}>{s.topic}</h4>
                       <p style={{ fontSize: '0.85rem', color: '#94a3b8' }}>
-                        Mentor: {s.mentor_details?.full_name || s.mentor_details?.username}
+                        Mentor:{' '}
+                        {s.mentor_details?.mentor_profile?.id ? (
+                          <Link
+                            to={`/mentors/${s.mentor_details.mentor_profile.id}`}
+                            style={{ color: 'var(--neon-cyan)', fontWeight: '700', textDecoration: 'underline' }}
+                          >
+                            {s.mentor_details?.full_name || s.mentor_details?.username}
+                          </Link>
+                        ) : (
+                          s.mentor_details?.full_name || s.mentor_details?.username
+                        )}
                       </p>
                     </div>
                     <span className="brutal-badge badge-lime">Confirmed</span>
@@ -354,7 +373,18 @@ export const MenteeDashboard = () => {
                   </div>
 
                   <p style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
-                    Mentor: {s.mentor_details?.full_name || s.mentor_details?.username} • {new Date(s.proposed_date).toLocaleDateString()}
+                    Mentor:{' '}
+                    {s.mentor_details?.mentor_profile?.id ? (
+                      <Link
+                        to={`/mentors/${s.mentor_details.mentor_profile.id}`}
+                        style={{ color: 'var(--neon-cyan)', fontWeight: '700', textDecoration: 'underline' }}
+                      >
+                        {s.mentor_details?.full_name || s.mentor_details?.username}
+                      </Link>
+                    ) : (
+                      s.mentor_details?.full_name || s.mentor_details?.username
+                    )}{' '}
+                    • {new Date(s.proposed_date).toLocaleDateString()}
                   </p>
 
                   {/* Mentor Reschedule Note */}

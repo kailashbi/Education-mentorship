@@ -14,6 +14,7 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import { mentorsAPI } from '../api/mentors';
+import { chatAPI } from '../api/chat';
 import { VideoPlayerModal } from '../components/VideoPlayerModal';
 import { SessionBookingModal } from '../components/SessionBookingModal';
 import { ReportUserModal } from '../components/ReportUserModal';
@@ -117,10 +118,21 @@ export const MentorDetail = () => {
               boxShadow: 'var(--shadow-md)'
             }}>
               {mentor.profile_picture_url ? (
-                <img src={mentor.profile_picture_url} alt={mentor.first_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              ) : (
-                mentor.username.charAt(0).toUpperCase()
-              )}
+                <img
+                  src={mentor.profile_picture_url}
+                  alt={mentor.first_name || mentor.username}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                    if (e.currentTarget.nextSibling) {
+                      e.currentTarget.nextSibling.style.display = 'flex';
+                    }
+                  }}
+                />
+              ) : null}
+              <span style={{ display: mentor.profile_picture_url ? 'none' : 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                {(mentor.first_name || mentor.username || 'M').charAt(0).toUpperCase()}
+              </span>
             </div>
 
             <div>
@@ -147,7 +159,7 @@ export const MentorDetail = () => {
           {/* Rate & Action Buttons */}
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontSize: '2rem', fontWeight: '900', color: '#f8fafc', marginBottom: '8px' }}>
-              ₹{mentor.hourly_rate}<span style={{ fontSize: '1rem', color: '#94a3b8' }}>/hr</span>
+              ₹{mentor.monthly_rate || 1499}<span style={{ fontSize: '1rem', color: '#94a3b8' }}>/mo</span>
             </div>
 
             

@@ -141,18 +141,15 @@ export const SessionBookingModal = ({ isOpen, onClose, mentor, onSuccess }) => {
 
 
   const mentorId = mentor.user || mentor.id;
-  const hourlyRate = parseFloat(mentor.hourly_rate) || 499;
-
   const monthlyRate = parseFloat(mentor.monthly_rate) || 1499;
   const quarterlyRate = parseFloat(mentor.quarterly_rate) || 3999;
 
   const planPricing = {
-    single: { price: hourlyRate, title: 'Single 1-on-1 Session', desc: '60 mins dedicated video coaching' },
-    '1_month': { price: monthlyRate, title: '1-Month Mentorship', desc: '4 Video Sessions + Direct Chat & Reviews' },
+    '1_month': { price: monthlyRate, title: '1-Month Mentorship', desc: 'Monthly Mentorship • Video Calls + Direct Chat & Reviews' },
     '3_months': { price: quarterlyRate, title: '3-Month Transformation', desc: '12 Sessions + Full Project & Mock Interviews' },
   };
 
-  const currentPrice = planPricing[selectedPlan]?.price || hourlyRate;
+  const currentPrice = planPricing[selectedPlan]?.price || monthlyRate;
 
   // Razorpay Checkout Handler
   const handleProceedToPayment = async (e) => {
@@ -187,8 +184,18 @@ export const SessionBookingModal = ({ isOpen, onClose, mentor, onSuccess }) => {
       const orderData = await sessionsAPI.createRazorpayOrder(mentorId, selectedPlan);
 
       if (orderData.is_already_subscribed) {
-        alert(orderData.message);
-        if (onSuccess) onSuccess();
+        const subPlanType = orderData.subscription?.plan_type || '1_month';
+        setActiveSubscription(orderData.subscription || { plan_type: subPlanType });
+        const verifyRes = await sessionsAPI.verifyPayment(mentorId, {
+          is_already_subscribed: true,
+          topic: topic.trim(),
+          description: description.trim(),
+          proposed_date: proposedDate || new Date(Date.now() + 86400000).toISOString(),
+          duration_minutes: duration,
+          plan_type: subPlanType
+        });
+        alert(`✅ ${orderData.message || 'Session booked under your active monthly plan (₹0)!'}`);
+        if (onSuccess) onSuccess(verifyRes.session);
         onClose();
         return;
       }
@@ -308,7 +315,7 @@ export const SessionBookingModal = ({ isOpen, onClose, mentor, onSuccess }) => {
                   Active {activeSubscription.plan_type === '3_months' ? '3-Month' : '1-Month'} Mentorship Subscribed!
                 </h4>
                 <p style={{ fontSize: '0.8rem', color: '#cbd5e1' }}>
-                  You have already subscribed to this mentor. No payment required (₹0 Checkout)!
+                  You have already booked this mentor for this month. No duplicate payment will be deducted (₹0 Checkout)!
                 </p>
               </div>
             </div>
@@ -318,31 +325,7 @@ export const SessionBookingModal = ({ isOpen, onClose, mentor, onSuccess }) => {
               <label style={{ display: 'block', fontWeight: '800', fontSize: '0.85rem', color: '#f8fafc', marginBottom: '10px' }}>
                 Select Mentorship Plan:
               </label>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '12px' }}>
-                {/* Single Session Plan */}
-                <div 
-                  onClick={() => setSelectedPlan('single')}
-                  style={{
-                    padding: '14px',
-                    borderRadius: '12px',
-                    cursor: 'pointer',
-                    border: selectedPlan === 'single' ? '2px solid var(--neon-lime)' : '1px solid rgba(255, 255, 255, 0.15)',
-                    background: selectedPlan === 'single' ? 'rgba(190, 242, 100, 0.15)' : '#1e293b',
-                    transition: 'all 0.2s ease'
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                    <span style={{ fontWeight: '800', fontSize: '0.85rem', color: '#f8fafc' }}>Single Session</span>
-                    <Zap size={14} color="var(--neon-lime)" />
-                  </div>
-                  <h4 style={{ fontSize: '1.25rem', fontWeight: '900', color: 'var(--neon-lime)' }}>
-                    ₹{hourlyRate}
-                  </h4>
-                  <p style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '4px' }}>
-                    1 Video Call (60 min)
-                  </p>
-                </div>
-
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px' }}>
                 {/* 1-Month Plan */}
                 <div 
                   onClick={() => setSelectedPlan('1_month')}
@@ -357,17 +340,17 @@ export const SessionBookingModal = ({ isOpen, onClose, mentor, onSuccess }) => {
                   }}
                 >
                   <span className="brutal-badge badge-cyan" style={{ position: 'absolute', top: '-8px', right: '6px', fontSize: '0.6rem', padding: '1px 5px' }}>
-                    Popular
+                    Per Month
                   </span>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                     <span style={{ fontWeight: '800', fontSize: '0.85rem', color: '#f8fafc' }}>1 Month Plan</span>
                     <BookOpen size={14} color="var(--neon-cyan)" />
                   </div>
                   <h4 style={{ fontSize: '1.25rem', fontWeight: '900', color: 'var(--neon-cyan)' }}>
-                    ₹{monthlyRate}
+                    ₹{monthlyRate}<span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#94a3b8' }}>/mo</span>
                   </h4>
                   <p style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '4px' }}>
-                    4 Calls + Chat Access
+                    Monthly Mentorship • Calls + Direct Chat
                   </p>
                 </div>
 
@@ -392,7 +375,7 @@ export const SessionBookingModal = ({ isOpen, onClose, mentor, onSuccess }) => {
                     <Award size={14} color="var(--neon-purple)" />
                   </div>
                   <h4 style={{ fontSize: '1.25rem', fontWeight: '900', color: 'var(--neon-purple)' }}>
-                    ₹{quarterlyRate}
+                    ₹{quarterlyRate}<span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#94a3b8' }}>/3 mo</span>
                   </h4>
                   <p style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '4px' }}>
                     12 Calls + Mock Interviews
@@ -484,12 +467,18 @@ export const SessionBookingModal = ({ isOpen, onClose, mentor, onSuccess }) => {
                 </button>
                 <button
                   type="submit"
-                  disabled={loading}
+                  disabled={loading || checkingSub}
                   className="btn-brutal btn-lime"
                   style={{ padding: '10px 24px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
                 >
                   <CreditCard size={18} />
-                  {loading ? 'Opening Razorpay...' : activeSubscription ? 'Book Session (₹0)' : `Pay with Razorpay (₹${currentPrice})`}
+                  {checkingSub
+                    ? 'Checking Subscription...'
+                    : loading
+                    ? 'Processing...'
+                    : activeSubscription
+                    ? 'Book Session (₹0)'
+                    : `Pay with Razorpay (₹${currentPrice})`}
                 </button>
               </div>
             </div>

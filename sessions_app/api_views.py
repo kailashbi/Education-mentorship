@@ -17,6 +17,20 @@ from .serializers import (
 from .razorpay_service import razorpay_service
 
 
+def _get_active_subscription(mentee, mentor):
+    """Return the newest currently active monthly/quarterly subscription for (mentee, mentor), if any."""
+    subs = MentorshipSubscription.objects.filter(
+        mentee=mentee,
+        mentor=mentor,
+        status='active',
+        plan_type__in=['1_month', '3_months'],
+    ).order_by('-created_at')
+    for sub in subs:
+        if sub.is_currently_active():
+            return sub
+    return None
+
+
 class CreateRazorpayOrderView(views.APIView):
     """
     Step 1 of Razorpay Payment:
@@ -41,34 +55,26 @@ class CreateRazorpayOrderView(views.APIView):
         except MentorProfile.DoesNotExist:
             return Response({'error': 'Mentor profile not found.'}, status=status.HTTP_404_NOT_FOUND)
 
-        plan_type = request.data.get('plan_type', 'single')  # 'single', '1_month', '3_months'
+        plan_type = request.data.get('plan_type', '1_month')  # '1_month', '3_months'
 
-        # Check if student is already subscribed to this mentor with active multi-month plan
-        active_sub = MentorshipSubscription.objects.filter(
-            mentee=request.user,
-            mentor=mentor,
-            status='active',
-            plan_type__in=['1_month', '3_months']
-        ).first()
+        # Check if student is already subscribed to this mentor for the current month/period
+        active_sub = _get_active_subscription(request.user, mentor)
 
-        if active_sub and active_sub.is_currently_active():
+        if active_sub:
             return Response({
                 'is_already_subscribed': True,
-                'message': f'You are already actively subscribed to {mentor.first_name or mentor.username} on the {active_sub.get_plan_type_display()}!',
+                'message': f'You have already booked {mentor.first_name or mentor.username} for this month ({active_sub.get_plan_type_display()})! No duplicate payment required.',
                 'subscription': MentorshipSubscriptionSerializer(active_sub).data
             })
 
-        # Calculate pricing in INR
-        if plan_type == '1_month':
-            amount = float(mp.monthly_rate) if mp.monthly_rate > 0 else 1499.00
-            plan_name = '1-Month Mentorship Plan'
-        elif plan_type == '3_months':
+        # Calculate pricing in INR (monthly-based booking)
+        if plan_type == '3_months':
             amount = float(mp.quarterly_rate) if mp.quarterly_rate > 0 else 3999.00
             plan_name = '3-Month Career Transformation Plan'
         else:
-            plan_type = 'single'
-            amount = float(mp.hourly_rate) if mp.hourly_rate > 0 else 499.00
-            plan_name = 'Single 1-on-1 Coaching Session'
+            plan_type = '1_month'
+            amount = float(mp.monthly_rate) if mp.monthly_rate > 0 else 1499.00
+            plan_name = '1-Month Mentorship Plan'
 
         # Generate Razorpay Order
         receipt_id = f"rcpt_{request.user.id}_{mentor.id}_{uuid.uuid4().hex[:6]}"
@@ -128,7 +134,7 @@ class VerifyPaymentView(views.APIView):
         order_id = request.data.get('razorpay_order_id')
         payment_id = request.data.get('razorpay_payment_id')
         signature = request.data.get('razorpay_signature')
-        plan_type = request.data.get('plan_type', 'single')
+        plan_type = request.data.get('plan_type', '1_month')
         topic = request.data.get('topic', '1-on-1 Mentorship Session')
         description = request.data.get('description', '')
         proposed_date = request.data.get('proposed_date')
@@ -137,12 +143,8 @@ class VerifyPaymentView(views.APIView):
 
         # If user is already actively subscribed, skip payment verification and book directly
         if is_already_subscribed:
-            active_sub = MentorshipSubscription.objects.filter(
-                mentee=request.user,
-                mentor=mentor,
-                status='active'
-            ).first()
-            if not active_sub or not active_sub.is_currently_active():
+            active_sub = _get_active_subscription(request.user, mentor)
+            if not active_sub:
                 return Response({'error': 'No active subscription found. Please complete checkout.'}, status=status.HTTP_400_BAD_REQUEST)
 
             active_sub.sessions_used += 1
@@ -168,6 +170,22 @@ class VerifyPaymentView(views.APIView):
                 'session': SessionRequestSerializer(session_req, context={'request': request}).data,
                 'subscription': MentorshipSubscriptionSerializer(active_sub).data
             }, status=status.HTTP_201_CREATED)
+
+        # Guard against duplicate order verification or duplicate monthly subscription
+        if order_id and PaymentTransaction.objects.filter(order_id=order_id, status='success').exists():
+            existing_sub = _get_active_subscription(request.user, mentor)
+            return Response({
+                'error': 'This payment has already been processed. Duplicate charge prevented.',
+                'subscription': MentorshipSubscriptionSerializer(existing_sub).data if existing_sub else None,
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        existing_active_sub = _get_active_subscription(request.user, mentor)
+        if existing_active_sub:
+            return Response({
+                'error': f'You already have an active {existing_active_sub.get_plan_type_display()} with this mentor for this month. Duplicate payment prevented.',
+                'is_already_subscribed': True,
+                'subscription': MentorshipSubscriptionSerializer(existing_active_sub).data,
+            }, status=status.HTTP_400_BAD_REQUEST)
 
 
         # 1. Verify Razorpay Payment Signature
@@ -279,13 +297,9 @@ class CheckMentorSubscriptionView(views.APIView):
             return Response({'is_subscribed': False})
 
         mentor = get_object_or_404(User, pk=mentor_id, role='mentor')
-        active_sub = MentorshipSubscription.objects.filter(
-            mentee=request.user,
-            mentor=mentor,
-            status='active'
-        ).order_by('-created_at').first()
+        active_sub = _get_active_subscription(request.user, mentor)
 
-        if active_sub and active_sub.is_currently_active():
+        if active_sub:
             return Response({
                 'is_subscribed': True,
                 'subscription': MentorshipSubscriptionSerializer(active_sub).data

@@ -12,6 +12,7 @@ urlpatterns = [
     path('me/', api_views.CurrentUserView.as_view(), name='current_user'),
     path('profile/update/', api_views.UpdateProfileView.as_view(), name='update_profile'),
     path('mentors/', api_views.MentorListView.as_view(), name='mentor_list'),
+    path('mentors/<int:pk>/', api_views.MentorDetailView.as_view(), name='mentor_detail'),
     path('reports/create/', api_views.CreateUserReportView.as_view(), name='create_report'),
     path('notifications/', api_views.UserNotificationsListView.as_view(), name='user_notifications'),
     path('notifications/<int:notification_id>/mark-read/', api_views.MarkNotificationReadView.as_view(), name='mark_notification_read'),

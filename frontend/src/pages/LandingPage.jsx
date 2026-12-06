@@ -259,7 +259,7 @@ export const LandingPage = () => {
                       {mentor.first_name} {mentor.last_name}
                     </h3>
                     <p style={{ fontSize: '0.85rem', color: '#94a3b8' }}>
-                      {mentor.experience_years} Years Exp • ₹{mentor.hourly_rate}/hr
+                      {mentor.experience_years} Years Exp • ₹{mentor.monthly_rate || 1499}/mo
                     </p>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px' }}>

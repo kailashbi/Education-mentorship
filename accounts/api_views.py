@@ -238,6 +238,8 @@ class UpdateProfileView(views.APIView):
                 mp.experience_years = int(data['experience_years'])
             if 'hourly_rate' in data:
                 mp.hourly_rate = float(data['hourly_rate'])
+            if 'monthly_rate' in data:
+                mp.monthly_rate = float(data['monthly_rate'])
             if 'availability' in data:
                 mp.availability = data['availability']
             if 'linkedin_url' in data:

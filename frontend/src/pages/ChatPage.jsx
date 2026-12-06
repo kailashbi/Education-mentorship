@@ -265,21 +265,57 @@ export const ChatPage = () => {
                     borderRadius: '50%',
                     background: 'var(--neon-cyan)',
                     border: '1.5px solid rgba(255, 255, 255, 0.2)',
+                    overflow: 'hidden',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     fontWeight: '900',
                     color: '#0f172a'
                   }}>
-                    {activeOtherUser.username?.charAt(0).toUpperCase()}
+                    {activeOtherUser.profile_picture_url ? (
+                      <img
+                        src={activeOtherUser.profile_picture_url}
+                        alt={activeOtherUser.full_name || activeOtherUser.username}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                          if (e.currentTarget.nextSibling) {
+                            e.currentTarget.nextSibling.style.display = 'flex';
+                          }
+                        }}
+                      />
+                    ) : null}
+                    <span style={{ display: activeOtherUser.profile_picture_url ? 'none' : 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                      {activeOtherUser.username?.charAt(0).toUpperCase()}
+                    </span>
                   </div>
                   <div>
-                    <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: '#f8fafc' }}>
-                      {activeOtherUser.full_name || activeOtherUser.username}
-                    </h3>
-                    <span className="brutal-badge badge-slate" style={{ fontSize: '0.65rem' }}>
-                      {activeOtherUser.role}
-                    </span>
+                    {activeOtherUser.role === 'mentor' && activeOtherUser.mentor_profile?.id ? (
+                      <Link
+                        to={`/mentors/${activeOtherUser.mentor_profile.id}`}
+                        style={{ fontSize: '1.1rem', fontWeight: '800', color: '#f8fafc', textDecoration: 'none' }}
+                        title="View Mentor Profile"
+                      >
+                        {activeOtherUser.full_name || activeOtherUser.username}
+                      </Link>
+                    ) : (
+                      <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: '#f8fafc' }}>
+                        {activeOtherUser.full_name || activeOtherUser.username}
+                      </h3>
+                    )}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '2px' }}>
+                      <span className="brutal-badge badge-slate" style={{ fontSize: '0.65rem' }}>
+                        {activeOtherUser.role}
+                      </span>
+                      {activeOtherUser.role === 'mentor' && activeOtherUser.mentor_profile?.id && (
+                        <Link
+                          to={`/mentors/${activeOtherUser.mentor_profile.id}`}
+                          style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--neon-cyan)' }}
+                        >
+                          View Profile →
+                        </Link>
+                      )}
+                    </div>
                   </div>
                 </div>
 

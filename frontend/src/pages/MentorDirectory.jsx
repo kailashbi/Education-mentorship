@@ -212,7 +212,11 @@ export const MentorDirectory = () => {
           {mentors.map((mentor) => (
             <div key={mentor.id} className="glass-card" style={{ padding: '24px', display: 'flex', flexDirection: 'column' }}>
               {/* Top Row: Avatar & Name */}
-              <div style={{ display: 'flex', gap: '14px', alignItems: 'center', marginBottom: '16px' }}>
+              <Link
+                to={`/mentors/${mentor.id}`}
+                style={{ display: 'flex', gap: '14px', alignItems: 'center', marginBottom: '16px', textDecoration: 'none', color: 'inherit' }}
+                title="View Mentor Profile"
+              >
                 <div style={{
                   width: '60px',
                   height: '60px',
@@ -225,22 +229,34 @@ export const MentorDirectory = () => {
                   justifyContent: 'center',
                   fontWeight: '900',
                   fontSize: '1.4rem',
+                  color: '#0f172a',
                   boxShadow: 'var(--shadow-sm)'
                 }}>
                   {mentor.profile_picture_url ? (
-                    <img src={mentor.profile_picture_url} alt={mentor.first_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  ) : (
-                    mentor.username?.charAt(0).toUpperCase()
-                  )}
+                    <img
+                      src={mentor.profile_picture_url}
+                      alt={mentor.first_name || mentor.username}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                        if (e.currentTarget.nextSibling) {
+                          e.currentTarget.nextSibling.style.display = 'flex';
+                        }
+                      }}
+                    />
+                  ) : null}
+                  <span style={{ display: mentor.profile_picture_url ? 'none' : 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                    {(mentor.first_name || mentor.username || 'M').charAt(0).toUpperCase()}
+                  </span>
                 </div>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <h3 style={{ fontSize: '1.15rem', fontWeight: '800' }}>
+                    <h3 style={{ fontSize: '1.15rem', fontWeight: '800', color: '#f8fafc' }}>
                       {mentor.first_name} {mentor.last_name}
                     </h3>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', color: '#94a3b8', marginTop: '2px' }}>
-                    <span style={{ fontWeight: '700', color: 'var(--neon-lime)' }}>₹{mentor.hourly_rate}/hr</span>
+                    <span style={{ fontWeight: '700', color: 'var(--neon-lime)' }}>₹{mentor.monthly_rate || 1499}/mo</span>
                     <span>•</span>
                     <span>{mentor.experience_years} yrs exp</span>
                   </div>
@@ -251,7 +267,7 @@ export const MentorDirectory = () => {
                     <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>({mentor.total_reviews} reviews)</span>
                   </div>
                 </div>
-              </div>
+              </Link>
 
               {/* Bio */}
               <p style={{ fontSize: '0.88rem', color: '#cbd5e1', marginBottom: '16px', flex: 1 }}>
@@ -269,42 +285,43 @@ export const MentorDirectory = () => {
               </div>
 
               {/* Card Bottom Actions */}
-              <div style={{ display: 'grid', gridTemplateColumns: (mentor.demo_video_file_url || mentor.demo_video_url) ? '1fr 1fr' : '1fr', gap: '8px' }}>
-                {(mentor.demo_video_file_url || mentor.demo_video_url) && (
-                  <button 
-                    onClick={() => handleWatchDemo(mentor)}
-                    className="btn-brutal btn-purple" 
-                    style={{ padding: '8px', fontSize: '0.85rem' }}
-                  >
-                    <Play size={14} /> Demo Pitch
-                  </button>
-                )}
-                {isAuthenticated && isMentee ? (
-                  <button 
-                    onClick={() => handleBook(mentor)}
-                    className="btn-brutal btn-lime"
-                    style={{ padding: '8px', fontSize: '0.85rem' }}
-                  >
-                    Book Session
-                  </button>
-                ) : isAuthenticated && !isMentee ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: (mentor.demo_video_file_url || mentor.demo_video_url) ? '1fr 1fr' : '1fr', gap: '8px' }}>
+                  {(mentor.demo_video_file_url || mentor.demo_video_url) && (
+                    <button 
+                      onClick={() => handleWatchDemo(mentor)}
+                      className="btn-brutal btn-purple" 
+                      style={{ padding: '8px', fontSize: '0.85rem' }}
+                    >
+                      <Play size={14} /> Demo Pitch
+                    </button>
+                  )}
                   <Link 
                     to={`/mentors/${mentor.id}`} 
                     className="btn-brutal btn-white"
                     style={{ padding: '8px', fontSize: '0.85rem', textAlign: 'center' }}
                   >
-                    View Profile
+                    <User size={14} /> View Profile
                   </Link>
-                ) : (
+                </div>
+
+                {isAuthenticated && isMentee ? (
+                  <button 
+                    onClick={() => handleBook(mentor)}
+                    className="btn-brutal btn-lime"
+                    style={{ width: '100%', padding: '9px', fontSize: '0.85rem' }}
+                  >
+                    Book Session
+                  </button>
+                ) : !isAuthenticated ? (
                   <Link 
                     to="/register" 
                     className="btn-brutal btn-lime"
-                    style={{ padding: '8px', fontSize: '0.85rem', textAlign: 'center' }}
+                    style={{ width: '100%', padding: '9px', fontSize: '0.85rem', textAlign: 'center' }}
                   >
                     Register to Book
                   </Link>
-                )}
-
+                ) : null}
               </div>
             </div>
           ))}
