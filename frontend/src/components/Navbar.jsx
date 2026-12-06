@@ -34,6 +34,25 @@ export const Navbar = () => {
   const [notifications, setNotifications] = useState([]);
   const [unreadNotifCount, setUnreadNotifCount] = useState(0);
 
+  const activeCallNotif = isAuthenticated && !location.pathname.startsWith('/session/call/')
+    ? notifications.find((n) => !n.is_read && n.link && n.link.startsWith('/session/call/'))
+    : null;
+
+  const handleJoinFromToast = async (notif) => {
+    try {
+      await authAPI.markNotificationRead(notif.id);
+      await fetchNotifications();
+    } catch (err) {}
+    navigate(notif.link);
+  };
+
+  const handleDismissToast = async (notif) => {
+    try {
+      await authAPI.markNotificationRead(notif.id);
+      await fetchNotifications();
+    } catch (err) {}
+  };
+
   const handleLogout = () => {
     logout();
     navigate('/login');
@@ -384,6 +403,72 @@ export const Navbar = () => {
           )}
         </div>
       </div>
+
+      {/* Live Video Call Joining Notification Banner */}
+      {activeCallNotif && (
+        <div
+          className="glass-card"
+          style={{
+            marginTop: '10px',
+            padding: '12px 18px',
+            borderRadius: '16px',
+            background: 'rgba(15, 23, 42, 0.96)',
+            border: '2px solid var(--neon-lime)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px',
+            boxShadow: '0 12px 30px rgba(0,0,0,0.45)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+            <div
+              style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: '10px',
+                background: 'var(--neon-lime)',
+                color: '#0f172a',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Video size={20} />
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontWeight: '900', fontSize: '0.92rem', color: '#f8fafc' }}>
+                {activeCallNotif.title}
+              </div>
+              <div style={{ fontSize: '0.8rem', color: '#cbd5e1' }}>
+                {activeCallNotif.message}
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button
+              type="button"
+              onClick={() => handleJoinFromToast(activeCallNotif)}
+              className="btn-brutal btn-lime"
+              style={{ padding: '7px 14px', fontSize: '0.82rem' }}
+            >
+              <Video size={14} /> Join Call
+            </button>
+            <button
+              type="button"
+              onClick={() => handleDismissToast(activeCallNotif)}
+              className="btn-brutal btn-white"
+              style={{ padding: '7px 10px', fontSize: '0.82rem' }}
+              title="Dismiss notification"
+            >
+              <X size={14} />
+            </button>
+          </div>
+        </div>
+      )}
     </nav>
   );
 };

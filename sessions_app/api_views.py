@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
-from accounts.models import User, MentorProfile
+from accounts.models import User, MentorProfile, Notification
 from .models import SessionRequest, LiveSession, Review, MentorshipSubscription, PaymentTransaction
 from .serializers import (
     SessionRequestSerializer, 
@@ -15,6 +15,21 @@ from .serializers import (
     PaymentTransactionSerializer
 )
 from .razorpay_service import razorpay_service
+
+
+def _create_notification_once(recipient, title, message, notification_type='info', link=''):
+    """Create a notification unless an identical unread notification already exists."""
+    if not recipient:
+        return
+    if link and Notification.objects.filter(recipient=recipient, link=link, is_read=False).exists():
+        return
+    Notification.objects.create(
+        recipient=recipient,
+        title=title,
+        message=message,
+        notification_type=notification_type,
+        link=link,
+    )
 
 
 def _get_active_subscription(mentee, mentor):
@@ -165,6 +180,14 @@ class VerifyPaymentView(views.APIView):
                 is_paid=True
             )
 
+            _create_notification_once(
+                recipient=mentor,
+                title='New Session Request',
+                message=f"{request.user.get_full_name() or request.user.username} requested a 1-on-1 video session: '{topic}'.",
+                notification_type='session_request',
+                link='/mentor/dashboard',
+            )
+
             return Response({
                 'message': f'Session request sent to {mentor.first_name or mentor.username}! The mentor will accept or confirm your schedule.',
                 'session': SessionRequestSerializer(session_req, context={'request': request}).data,
@@ -277,6 +300,14 @@ class VerifyPaymentView(views.APIView):
         except Exception:
             pass
 
+        _create_notification_once(
+            recipient=mentor,
+            title='New Video Session Booked',
+            message=f"{request.user.get_full_name() or request.user.username} booked '{topic}'. Click to join the video call.",
+            notification_type='session_accepted',
+            link=f"/session/call/{session_req.id}",
+        )
+
         return Response({
             'message': 'Payment successful! Mentorship plan activated and 1-on-1 session confirmed.',
             'session': SessionRequestSerializer(session_req, context={'request': request}).data,
@@ -357,6 +388,14 @@ class CreateSessionRequestView(views.APIView):
         except Exception:
             pass
 
+        _create_notification_once(
+            recipient=mentor,
+            title='New Session Request',
+            message=f"{request.user.get_full_name() or request.user.username} sent a session request: '{topic}'.",
+            notification_type='session_request',
+            link='/mentor/dashboard',
+        )
+
         return Response({
             'message': f'Session request sent to {mentor.first_name or mentor.username}!',
             'session': SessionRequestSerializer(session_req, context={'request': request}).data
@@ -432,6 +471,14 @@ class AcceptSessionView(views.APIView):
         except Exception:
             pass
 
+        _create_notification_once(
+            recipient=session_req.mentee,
+            title='Session Accepted — Join Video Call',
+            message=f"{request.user.get_full_name() or request.user.username} accepted '{session_req.topic}'. Click to join the video call!",
+            notification_type='session_accepted',
+            link=f"/session/call/{session_req.id}",
+        )
+
         return Response({
             'message': f'Session accepted for {session_req.mentee.get_full_name() or session_req.mentee.username}!',
             'session': SessionRequestSerializer(session_req, context={'request': request}).data,
@@ -494,6 +541,24 @@ class JoinLiveSessionView(views.APIView):
             live_session.is_active = True
             live_session.started_at = timezone.now()
             live_session.save()
+
+        # Notify the other participant so they can join the video call immediately
+        if live_session.is_active and not live_session.ended_at:
+            other_user = None
+            if request.user == live_session.mentor:
+                other_user = live_session.mentee
+            elif request.user == live_session.mentee:
+                other_user = live_session.mentor
+
+            if other_user:
+                caller_name = request.user.get_full_name() or request.user.username
+                _create_notification_once(
+                    recipient=other_user,
+                    title='Video Call Request — Join Now',
+                    message=f"{caller_name} is waiting in the video call for '{live_session.session_request.topic}'. Click to join!",
+                    notification_type='session_accepted',
+                    link=f"/session/call/{live_session.session_request_id}",
+                )
 
         from chat.models import ChatRoom
         chat_room, _ = ChatRoom.objects.get_or_create(

@@ -10,7 +10,8 @@ import {
   Check, 
   X, 
   Sparkles,
-  ExternalLink
+  ExternalLink,
+  Video
 } from 'lucide-react';
 import { authAPI } from '../api/auth';
 
@@ -205,6 +206,16 @@ export const NotificationDropdown = ({
                   }}>
                     {notif.message}
                   </p>
+                  {notif.link && notif.link.startsWith('/session/call/') && (
+                    <div style={{ marginTop: '8px' }}>
+                      <span
+                        className="brutal-badge badge-lime"
+                        style={{ fontSize: '0.7rem', padding: '3px 10px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                      >
+                        <Video size={12} /> Join Video Call
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
