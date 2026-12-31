@@ -78,7 +78,7 @@ export const Footer = () => {
           color: '#64748b'
         }}>
           <div>
-            © 2025 MentorHub. Kailash bishnoi.
+            © 2026 MentorHub. Kailash bishnoi.
           </div>
           <div>
             Safe, verified & secure mentorship.
